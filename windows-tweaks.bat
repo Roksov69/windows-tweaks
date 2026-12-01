@@ -113,27 +113,25 @@ echo.
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel" /v "{20D04FE0-3AEA-1069-A2D8-08002B30309D}" /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel" /v "{645FF040-5081-101B-9F08-00AA002F954E}" /t REG_DWORD /d 1 /f >nul 2>&1
 
-:: 2. Проводник (убрать главную, сеть, галерею + компактный режим + этот компьютер)
+:: 2. Проводник (чистка)
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v HubMode /t REG_DWORD /d 1 /f >nul 2>&1
-reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}" /f >nul 2>&1
-reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}" /f >nul 2>&1
 reg add "HKCU\Software\Classes\CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}" /v System.IsPinnedToNameSpaceTree /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v UseCompactMode /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v LaunchTo /t REG_DWORD /d 1 /f >nul 2>&1
 
-:: 3. Кастомизация (цвета и классическое меню)
+:: 3. Кастомизация
 reg add "HKCU\Control Panel\Colors" /v Hilight /t REG_SZ /d "24 26 27" /f >nul 2>&1
 reg add "HKCU\Control Panel\Colors" /v HotTrackingColor /t REG_SZ /d "24 26 27" /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v SystemUsesLightTheme /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /ve /d "" /f >nul 2>&1
 
-:: 4. Очистка (временные файлы)
+:: 4. Очистка
 del /q /f /s "%TEMP%\*" >nul 2>&1
 
 echo   %T_DONE%
 timeout /t 2 >nul
-call :restart
+call :restart_explorer_safe
 goto apply_all_menu
 
 :revert_all
@@ -147,15 +145,13 @@ echo.
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel" /v "{20D04FE0-3AEA-1069-A2D8-08002B30309D}" /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel" /v "{645FF040-5081-101B-9F08-00AA002F954E}" /t REG_DWORD /d 0 /f >nul 2>&1
 
-:: 2. Проводник (вернуть главную, сеть, галерею + обычный режим + домашняя страница)
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}" /ve /d "CLSID_MSGraphHomeFolder" /f >nul 2>&1
+:: 2. Проводник (вернуть)
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v HubMode /t REG_DWORD /d 0 /f >nul 2>&1
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}" /ve /t REG_SZ /d "Gallery" /f >nul 2>&1
 reg add "HKCU\Software\Classes\CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}" /v System.IsPinnedToNameSpaceTree /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v UseCompactMode /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v LaunchTo /t REG_DWORD /d 2 /f >nul 2>&1
 
-:: 3. Кастомизация (сброс цветов + светлая тема + меню windows 11)
+:: 3. Кастомизация (сброс)
 reg add "HKCU\Control Panel\Colors" /v Hilight /t REG_SZ /d "0 120 215" /f >nul 2>&1
 reg add "HKCU\Control Panel\Colors" /v HotTrackingColor /t REG_SZ /d "0 102 204" /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 1 /f >nul 2>&1
@@ -164,7 +160,7 @@ reg delete "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" 
 
 echo   %T_DONE%
 timeout /t 2 >nul
-call :restart
+call :restart_explorer_safe
 goto apply_all_menu
 
 :customize
@@ -366,7 +362,7 @@ echo.
 echo   %T_HIDING%
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel" /v "{20D04FE0-3AEA-1069-A2D8-08002B30309D}" /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel" /v "{645FF040-5081-101B-9F08-00AA002F954E}" /t REG_DWORD /d 1 /f >nul 2>&1
-call :restart
+call :restart_explorer_safe
 goto done
 
 :show
@@ -375,7 +371,7 @@ echo.
 echo   %T_SHOWING%
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel" /v "{20D04FE0-3AEA-1069-A2D8-08002B30309D}" /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel" /v "{645FF040-5081-101B-9F08-00AA002F954E}" /t REG_DWORD /d 0 /f >nul 2>&1
-call :restart
+call :restart_explorer_safe
 goto done
 
 :exp_remove_all
@@ -383,25 +379,17 @@ call :loadtext
 echo.
 echo   %T_PROCESS%
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v HubMode /t REG_DWORD /d 1 /f >nul 2>&1
-reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}" /f >nul 2>&1
-reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}" /f >nul 2>&1
 reg add "HKCU\Software\Classes\CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}" /v System.IsPinnedToNameSpaceTree /t REG_DWORD /d 0 /f >nul 2>&1
-call :restart
+call :restart_explorer_safe
 goto done_exp
 
 :exp_restore
 call :loadtext
 echo.
 echo   %T_PROCESS%
-
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}" /ve /d "CLSID_MSGraphHomeFolder" /f >nul 2>&1
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v HubMode /t REG_DWORD /d 0 /f >nul 2>&1
-
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}" /ve /t REG_SZ /d "Gallery" /f >nul 2>&1
-
 reg add "HKCU\Software\Classes\CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}" /v System.IsPinnedToNameSpaceTree /t REG_DWORD /d 1 /f >nul 2>&1
-
-call :restart
+call :restart_explorer_safe
 goto done_exp
 
 :exp_compact
@@ -409,7 +397,7 @@ call :loadtext
 echo.
 echo   %T_PROCESS%
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v UseCompactMode /t REG_DWORD /d 1 /f >nul 2>&1
-call :restart
+call :restart_explorer_safe
 goto done_exp
 
 :exp_normal
@@ -417,7 +405,7 @@ call :loadtext
 echo.
 echo   %T_PROCESS%
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v UseCompactMode /t REG_DWORD /d 0 /f >nul 2>&1
-call :restart
+call :restart_explorer_safe
 goto done_exp
 
 :exp_thispc
@@ -425,7 +413,7 @@ call :loadtext
 echo.
 echo   %T_PROCESS%
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v LaunchTo /t REG_DWORD /d 1 /f >nul 2>&1
-call :restart
+call :restart_explorer_safe
 goto done_exp
 
 :cleanup
@@ -481,8 +469,8 @@ echo.
 echo   %T_PROCESS%
 reg add "HKCU\Control Panel\Colors" /v Hilight /t REG_SZ /d "24 26 27" /f >nul 2>&1
 reg add "HKCU\Control Panel\Colors" /v HotTrackingColor /t REG_SZ /d "24 26 27" /f >nul 2>&1
-call :restart
-goto done_cust
+call :restart_explorer_safe
+goto done_hilight
 
 :cust_hilight_default
 call :loadtext
@@ -490,8 +478,8 @@ echo.
 echo   %T_PROCESS%
 reg add "HKCU\Control Panel\Colors" /v Hilight /t REG_SZ /d "0 120 215" /f >nul 2>&1
 reg add "HKCU\Control Panel\Colors" /v HotTrackingColor /t REG_SZ /d "0 102 204" /f >nul 2>&1
-call :restart
-goto done_cust
+call :restart_explorer_safe
+goto done_hilight
 
 :cust_dark
 call :loadtext
@@ -499,8 +487,8 @@ echo.
 echo   %T_PROCESS%
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v SystemUsesLightTheme /t REG_DWORD /d 0 /f >nul 2>&1
-call :restart
-goto done_cust
+call :restart_explorer_safe
+goto done_theme
 
 :cust_light
 call :loadtext
@@ -508,24 +496,24 @@ echo.
 echo   %T_PROCESS%
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v SystemUsesLightTheme /t REG_DWORD /d 1 /f >nul 2>&1
-call :restart
-goto done_cust
+call :restart_explorer_safe
+goto done_theme
 
 :ctx_classic
 call :loadtext
 echo.
 echo   %T_PROCESS%
 reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /ve /d "" /f >nul 2>&1
-call :restart
-goto done_cust
+call :restart_explorer_safe
+goto done_ctx
 
 :ctx_restore
 call :loadtext
 echo.
 echo   %T_PROCESS%
 reg delete "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" /f >nul 2>&1
-call :restart
-goto done_cust
+call :restart_explorer_safe
+goto done_ctx
 
 :cln_temp
 call :loadtext
@@ -576,9 +564,11 @@ if "%RETURN%"=="cust_theme_menu" goto cust_theme_menu
 if "%RETURN%"=="ctx_menu" goto ctx_menu
 goto main
 
-:restart
+:: Безопасный перезапуск проводника с очисткой кэша
+:restart_explorer_safe
 taskkill /f /im explorer.exe >nul 2>&1
 timeout /t 1 >nul
+ie4uinit.exe -show 2>nul
 start explorer.exe
 exit /b
 
@@ -596,12 +586,26 @@ echo   %T_DONE%
 timeout /t 1 >nul
 goto explorer
 
-:done_cust
+:done_hilight
 call :loadtext
 echo.
 echo   %T_DONE%
 timeout /t 1 >nul
-goto customize
+goto cust_hilight_menu
+
+:done_theme
+call :loadtext
+echo.
+echo   %T_DONE%
+timeout /t 1 >nul
+goto cust_theme_menu
+
+:done_ctx
+call :loadtext
+echo.
+echo   %T_DONE%
+timeout /t 1 >nul
+goto ctx_menu
 
 :loadtext
 if /i "%LANG%"=="ru" (
