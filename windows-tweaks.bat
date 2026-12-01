@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 mode con: cols=54 lines=30
-title windows-tweaks by roksov69
+title windows-tweaks
 color 0F
 
 set "LANG=en"
