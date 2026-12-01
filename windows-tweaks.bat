@@ -180,7 +180,6 @@ echo   %T_CUST2%
 echo   %T_CUST3%
 echo   %T_CUST4%
 echo   %T_CUST5%
-echo   %T_CUST6%
 echo   %T_BACK%
 echo.
 echo   -------------------------
@@ -196,13 +195,96 @@ set /p "choice=  > "
 
 if "%choice%"=="1" goto desktop
 if "%choice%"=="2" goto explorer
-if "%choice%"=="3" goto cust_hilight
-if "%choice%"=="4" goto cust_dark
-if "%choice%"=="5" goto ctx_classic
-if "%choice%"=="6" goto ctx_restore
+if "%choice%"=="3" goto cust_hilight_menu
+if "%choice%"=="4" goto cust_theme_menu
+if "%choice%"=="5" goto ctx_menu
 if "%choice%"=="0" goto main
 if "%choice%"=="9" set "RETURN=customize" & goto switchlang
 goto customize
+
+:cust_hilight_menu
+cls
+call :loadtext
+echo.
+echo   %T_HILIGHT_TITLE%
+echo   -------------------------
+echo.
+echo   %T_HILIGHT1%
+echo   %T_HILIGHT2%
+echo   %T_BACK%
+echo.
+echo   -------------------------
+if /i "%LANG%"=="ru" (
+    echo   9  [ru]  en
+) else (
+    echo   9  ru  [en]
+)
+echo.
+
+set "choice="
+set /p "choice=  > "
+
+if "%choice%"=="1" goto cust_hilight_dark
+if "%choice%"=="2" goto cust_hilight_default
+if "%choice%"=="0" goto customize
+if "%choice%"=="9" set "RETURN=cust_hilight_menu" & goto switchlang
+goto cust_hilight_menu
+
+:cust_theme_menu
+cls
+call :loadtext
+echo.
+echo   %T_THEME_TITLE%
+echo   -------------------------
+echo.
+echo   %T_THEME1%
+echo   %T_THEME2%
+echo   %T_BACK%
+echo.
+echo   -------------------------
+if /i "%LANG%"=="ru" (
+    echo   9  [ru]  en
+) else (
+    echo   9  ru  [en]
+)
+echo.
+
+set "choice="
+set /p "choice=  > "
+
+if "%choice%"=="1" goto cust_dark
+if "%choice%"=="2" goto cust_light
+if "%choice%"=="0" goto customize
+if "%choice%"=="9" set "RETURN=cust_theme_menu" & goto switchlang
+goto cust_theme_menu
+
+:ctx_menu
+cls
+call :loadtext
+echo.
+echo   %T_CTX_TITLE%
+echo   -------------------------
+echo.
+echo   %T_CTX1%
+echo   %T_CTX2%
+echo   %T_BACK%
+echo.
+echo   -------------------------
+if /i "%LANG%"=="ru" (
+    echo   9  [ru]  en
+) else (
+    echo   9  ru  [en]
+)
+echo.
+
+set "choice="
+set /p "choice=  > "
+
+if "%choice%"=="1" goto ctx_classic
+if "%choice%"=="2" goto ctx_restore
+if "%choice%"=="0" goto customize
+if "%choice%"=="9" set "RETURN=ctx_menu" & goto switchlang
+goto ctx_menu
 
 :desktop
 cls
@@ -393,12 +475,21 @@ if "%choice%"=="0" goto main
 if "%choice%"=="9" set "RETURN=specs" & goto switchlang
 goto specs
 
-:cust_hilight
+:cust_hilight_dark
 call :loadtext
 echo.
 echo   %T_PROCESS%
 reg add "HKCU\Control Panel\Colors" /v Hilight /t REG_SZ /d "24 26 27" /f >nul 2>&1
 reg add "HKCU\Control Panel\Colors" /v HotTrackingColor /t REG_SZ /d "24 26 27" /f >nul 2>&1
+call :restart
+goto done_cust
+
+:cust_hilight_default
+call :loadtext
+echo.
+echo   %T_PROCESS%
+reg add "HKCU\Control Panel\Colors" /v Hilight /t REG_SZ /d "0 120 215" /f >nul 2>&1
+reg add "HKCU\Control Panel\Colors" /v HotTrackingColor /t REG_SZ /d "0 102 204" /f >nul 2>&1
 call :restart
 goto done_cust
 
@@ -408,6 +499,15 @@ echo.
 echo   %T_PROCESS%
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v SystemUsesLightTheme /t REG_DWORD /d 0 /f >nul 2>&1
+call :restart
+goto done_cust
+
+:cust_light
+call :loadtext
+echo.
+echo   %T_PROCESS%
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 1 /f >nul 2>&1
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v SystemUsesLightTheme /t REG_DWORD /d 1 /f >nul 2>&1
 call :restart
 goto done_cust
 
@@ -471,6 +571,9 @@ if "%RETURN%"=="explorer" goto explorer
 if "%RETURN%"=="cleanup" goto cleanup
 if "%RETURN%"=="specs" goto specs
 if "%RETURN%"=="apply_all_menu" goto apply_all_menu
+if "%RETURN%"=="cust_hilight_menu" goto cust_hilight_menu
+if "%RETURN%"=="cust_theme_menu" goto cust_theme_menu
+if "%RETURN%"=="ctx_menu" goto ctx_menu
 goto main
 
 :restart
@@ -509,6 +612,26 @@ if /i "%LANG%"=="ru" (
     set "T_MENU5=5  применить / отменить все"
     set "T_MENU6=8  сайт разработчика"
     set "T_MENU0=0  выход"
+    
+    set "T_CUST=кастомизация"
+    set "T_CUST1=1  рабочий стол"
+    set "T_CUST2=2  проводник"
+    set "T_CUST3=3  выделение цвета"
+    set "T_CUST4=4  темы"
+    set "T_CUST5=5  контекстное меню"
+    
+    set "T_HILIGHT_TITLE=выделение цвета"
+    set "T_HILIGHT1=1  темное выделение"
+    set "T_HILIGHT2=2  стандартное выделение"
+    
+    set "T_THEME_TITLE=темы оформления"
+    set "T_THEME1=1  темная тема"
+    set "T_THEME2=2  светлая тема"
+    
+    set "T_CTX_TITLE=контекстное меню"
+    set "T_CTX1=1  классическое (windows 10)"
+    set "T_CTX2=2  стандартное (windows 11)"
+
     set "T_APPLY_TITLE=применить / отменить все"
     set "T_DESK=рабочий стол"
     set "T_PC=компьютер"
@@ -530,13 +653,6 @@ if /i "%LANG%"=="ru" (
     set "T_EXP3=3  сделать компактнее проводник"
     set "T_EXP4=4  вернуть вид проводника"
     set "T_EXP5=5  открывать этот компьютер"
-    set "T_CUST=кастомизация"
-    set "T_CUST1=1  рабочий стол"
-    set "T_CUST2=2  проводник"
-    set "T_CUST3=3  темное выделение цвета"
-    set "T_CUST4=4  темная тема"
-    set "T_CUST5=5  классическое меню"
-    set "T_CUST6=6  меню windows 11"
     set "T_SPECS=характеристики пк"
     set "T_CPU=процессор"
     set "T_GPU=видеокарта"
@@ -571,6 +687,26 @@ if /i "%LANG%"=="ru" (
     set "T_MENU5=5  apply / revert all"
     set "T_MENU6=8  developer website"
     set "T_MENU0=0  exit"
+    
+    set "T_CUST=customization"
+    set "T_CUST1=1  desktop"
+    set "T_CUST2=2  explorer"
+    set "T_CUST3=3  highlight color"
+    set "T_CUST4=4  themes"
+    set "T_CUST5=5  context menu"
+    
+    set "T_HILIGHT_TITLE=highlight color"
+    set "T_HILIGHT1=1  dark highlight"
+    set "T_HILIGHT2=2  default highlight"
+    
+    set "T_THEME_TITLE=themes"
+    set "T_THEME1=1  dark theme"
+    set "T_THEME2=2  light theme"
+    
+    set "T_CTX_TITLE=context menu"
+    set "T_CTX1=1  classic (windows 10)"
+    set "T_CTX2=2  default (windows 11)"
+
     set "T_APPLY_TITLE=apply / revert all"
     set "T_DESK=desktop"
     set "T_PC=computer"
@@ -592,13 +728,6 @@ if /i "%LANG%"=="ru" (
     set "T_EXP3=3  make explorer compact"
     set "T_EXP4=4  restore explorer view"
     set "T_EXP5=5  open this pc"
-    set "T_CUST=customization"
-    set "T_CUST1=1  desktop"
-    set "T_CUST2=2  explorer"
-    set "T_CUST3=3  dark highlight color"
-    set "T_CUST4=4  dark theme"
-    set "T_CUST5=5  classic menu"
-    set "T_CUST6=6  windows 11 menu"
     set "T_SPECS=pc specs"
     set "T_CPU=cpu"
     set "T_GPU=gpu"
